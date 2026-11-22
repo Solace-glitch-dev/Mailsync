@@ -20,7 +20,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           USER: ${{ secrets.IMAP_USER }}
           PASSWORD: ${{ secrets.IMAP_PASSWORD }}
-        run: Script1.py
+        run: python Script1.py
         
       - name: Upload extracted JSON artifact
         uses: actions/upload-artifact@v4
