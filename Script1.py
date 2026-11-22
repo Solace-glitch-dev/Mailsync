@@ -7,9 +7,9 @@ from google.genai import types
 import json
 
 
-#USERNAME = os.getenv("EMAIL")
-#PASSWORD = os.getenv("EMAIL_PASS")
-#GEMINI_API = os.getenv("GEMINI_API_KEY")
+USERNAME = os.getenv("EMAIL")
+PASSWORD = os.getenv("EMAIL_PASS")
+GEMINI_API = os.getenv("GEMINI_API_KEY")
 FOLDER = "Processed"
 
 
