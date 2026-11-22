@@ -18,7 +18,7 @@ jobs:
       - name: Execute Script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          USER: ${{ secrets.IMAP_USER }}
+          USERNAME: ${{ secrets.IMAP_USER }}
           PASSWORD: ${{ secrets.IMAP_PASSWORD }}
         run: python Script1.py
         
