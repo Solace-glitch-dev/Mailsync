@@ -26,5 +26,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: email-extractions
-          path: emails.json
+          path: output/emails.json
           retention-days: 14

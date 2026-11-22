@@ -85,8 +85,8 @@ def fetch_email():
 
      
         mb.move(msg.uid, FOLDER)
-        os.makedirs("emails.json", exist_ok=True)
-        with open("email.json","w") as f:
+        os.makedirs("output", exist_ok=True)
+        with open("output/emails.json","w") as f:
             json.dump(responses_by_uid, f,)
         
                         
