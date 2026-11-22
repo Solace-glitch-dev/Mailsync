@@ -9,6 +9,7 @@ load_dotenv()
 
 USERNAME = os.getenv("EMAIL")
 PASSWORD = os.getenv("EMAIL_PASS")
+GEMINI_API = os.getenv("GEMINI_API_KEY")
 FOLDER = "Processed"
 
 
@@ -22,9 +23,7 @@ def fetch_email():
             mb.folder.create(FOLDER)
         for msg in mb.fetch(criteria=criteria, limit =5, reverse=True, mark_seen=False):
             text = msg.text
-            #mb.move(msg.uid, FOLDER)
-            client = genai.Client()
-            default_time = 3
+            client = genai.Client(api_key=GEMINI_API)
             
         
             instructions = '''You are an information extraction assistant. Given an email's content (and optional metadata), extract key details and return a single valid JSON object matching this exact schema:
@@ -85,9 +84,10 @@ def fetch_email():
                 print("Both models didn't work.")
 
      
-
-        os.makedirs("events_to_upload", exist_ok=True)
+        mb.move(msg.uid, FOLDER)
+        os.makedirs("emails.json", exist_ok=True)
         with open("event_to_upload","w") as f:
             json.dump(responses_by_uid, f,)
+        
                         
 fetch_email()
