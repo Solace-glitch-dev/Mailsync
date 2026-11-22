@@ -1,11 +1,11 @@
 import hashlib
 import os
 from imap_tools import MailBox, AND, NOT
-from dotenv import load_dotenv
+
 from google import genai
 from google.genai import types
 import json
-load_dotenv()
+
 
 #USERNAME = os.getenv("EMAIL")
 #PASSWORD = os.getenv("EMAIL_PASS")
