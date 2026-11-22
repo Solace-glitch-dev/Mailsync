@@ -1,16 +1,45 @@
-import pathlib 
+import pathlib
+import os
+from dotenv import load_dotenv
 import shutil 
 import hashlib
 import json
-import _mysql_connector
+import turso_serverless
+
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_TOKEN = os.getenv("DATABASE_TOKEN")
+
+
+new_uids = []
+emails = []
+previous_uids = []
+
+if(os.path.exists("previous_uids.txt")):
+   with open("previous_uids.txt","r") as f:
+       a = f.readlines()
+       for i in a:
+        i = int(i) #Python automatically removes leading and trailing spaces alongside with \n \r typa stuff
+        previous_uids.append(i)
+else:
+    with open("previous_uids.txt","w"):
+        pass
+
+#Loading data from the database
+conn = turso_serverless.connect(DATABASE_URL,auth_token=DATABASE_TOKEN)
+if previous_uids:
+    placeholders = ",".join("?" for _ in previous_uids)
+    rows = conn.execute(f"SELECT uid,mail FROM Rawdata WHERE uid NOT IN ({placeholders})", previous_uids).fetchall()
+
+    new_uids = [row[0] for row in rows]
+    emails = [row[1] for row in rows]
 
 
 
 
-# Load the events from the JSON file
-with open('Events_to_upload.json', 'r', encoding = "utf-8") as file:
-    loaded_events = json.load(file)
 
+"""
 approved_events = []
 rejected_events = []
 
@@ -61,9 +90,9 @@ with open('Rejected_Events.json', 'w', encoding = "utf-8") as rejected_file:
 
     except _mysql_connector.Error as e:
             print(f"Error connecting to MySQL: {e}")
-            exit(1)
+            exit(1)"""
 
-             
+            
 
 
 

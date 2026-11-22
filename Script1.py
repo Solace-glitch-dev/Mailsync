@@ -90,10 +90,10 @@ def fetch_email():
             uids.append(msg.uid)
 
      
-            mb.move(msg.uid, FOLDER)
+            #mb.move(msg.uid, FOLDER)
 
-        conn = libsql.connect(database=os.environ["DATABASE_URL"],
-                              auth_token=os.environ["DATABASE_TOKEN"])
+        conn = libsql.connect(database = DATABASE_URL,
+                              auth_token=DATABASE_TOKEN)
         
         for i in uids:
             uid_int = int(i)
@@ -101,7 +101,7 @@ def fetch_email():
             payload_str = raw_val if isinstance(raw_val, str) else json.dumps(raw_val)
 
             conn.execute("""
-            INSERT INTO Rawdata (id, column_2)
+            INSERT INTO Rawdata (uid, mail)
             VALUES (?, ?)
             ON CONFLICT(id) DO UPDATE SET
             column_2 = excluded.column_2
@@ -110,9 +110,6 @@ def fetch_email():
         conn.commit()
         conn.close()
 
-        """os.makedirs("output", exist_ok=True)
-        with open("output/emails.json","w") as f:
-            json.dump(responses_by_uid, f,)"""
         
         
                         
