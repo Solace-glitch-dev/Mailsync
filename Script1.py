@@ -101,7 +101,7 @@ def fetch_email():
             payload_str = raw_val if isinstance(raw_val, str) else json.dumps(raw_val)
 
             conn.execute("""
-            INSERT INTO raw_data (id, column_2)
+            INSERT INTO Rawdata (id, column_2)
             VALUES (?, ?)
             ON CONFLICT(id) DO UPDATE SET
             column_2 = excluded.column_2
