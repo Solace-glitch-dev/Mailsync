@@ -1,0 +1,29 @@
+name: MailSync Workflow
+
+on:
+  schedule:
+    - cron: 0 */4 * * *
+
+jobs:
+  run_script:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Installing Dependencies
+        run: |
+          pip install google-genai
+          pip install imap-tools
+      - name: Execute Script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          USER: ${{ secrets.IMAP_USER }}
+          PASSWORD: ${{ secrets.IMAP_PASSWORD }}
+        run: Script1.py
+        
+      - name: Upload extracted JSON artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: email-extractions
+          path: emails.json
+          retention-days: 14
