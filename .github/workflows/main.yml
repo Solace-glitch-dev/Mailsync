@@ -18,8 +18,8 @@ jobs:
       - name: Execute Script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          USERNAME: ${{ secrets.IMAP_USER }}
-          PASSWORD: ${{ secrets.IMAP_PASSWORD }}
+          USERNAME: ${{ secrets.USERNAME }}
+          PASSWORD: ${{ secrets.PASSWORD }}
         run: python Script1.py
         
       - name: Upload extracted JSON artifact
