@@ -1,0 +1,18 @@
+name: MailSync Workflow
+
+on:
+  schedule:
+    - cron: 0 */4 * * *
+
+jobs:
+  run_script:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Installing Dependencies
+        run: |
+          pip install google-genai
+          pip install imap-tools
+      - name: Execute Script
+        run: Script1.py
