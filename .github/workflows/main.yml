@@ -15,16 +15,14 @@ jobs:
         run: |
           pip install google-genai
           pip install imap-tools
+          pip install libsql
       - name: Execute Script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           USERNAME: ${{ secrets.USERNAME }}
           PASSWORD: ${{ secrets.PASSWORD }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_TOKEN: ${{ secrets.DATABASE_TOKEN }}
         run: python Script1.py
         
-      - name: Upload extracted JSON artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: email-extractions
-          path: output/emails.json
-          retention-days: 14
+      

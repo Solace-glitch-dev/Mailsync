@@ -1,4 +1,5 @@
 import hashlib
+import libsql
 import os
 from imap_tools import MailBox, AND, NOT
 
@@ -10,10 +11,13 @@ import json
 USERNAME = os.getenv("USERNAME")
 PASSWORD = os.getenv("PASSWORD")
 GEMINI_API = os.getenv("GEMINI_API_KEY")
+DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_TOKEN = os.getenv("DATABASE_TOKEN")
 FOLDER = "Processed"
 
 
 def fetch_email():
+    uids = []
     responses_by_uid = {}
     with MailBox("imap.gmail.com").login(USERNAME, PASSWORD, "Inbox") as mb:
         criteria = AND(NOT(text="lost"),NOT(text="Lost"),NOT(text="Found"),NOT(text="found"),NOT(text="Security alert"),NOT(text="Khappa"),
@@ -83,11 +87,33 @@ def fetch_email():
             except:
                 print("Both models didn't work.")
 
+            uids.append(msg.uid)
+
      
-        mb.move(msg.uid, FOLDER)
-        os.makedirs("output", exist_ok=True)
+            mb.move(msg.uid, FOLDER)
+
+        conn = libsql.connect(database=os.environ["DATABASE_URL"],
+                              auth_token=os.environ["DATABASE_TOKEN"])
+        
+        for i in uids:
+            uid_int = int(i)
+            raw_val = responses_by_uid[i]
+            payload_str = raw_val if isinstance(raw_val, str) else json.dumps(raw_val)
+
+            conn.execute("""
+            INSERT INTO raw_data (id, column_2)
+            VALUES (?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+            column_2 = excluded.column_2
+            """,
+            (uid_int, payload_str),)
+        conn.commit()
+        conn.close()
+
+        """os.makedirs("output", exist_ok=True)
         with open("output/emails.json","w") as f:
-            json.dump(responses_by_uid, f,)
+            json.dump(responses_by_uid, f,)"""
+        
         
                         
 fetch_email()
