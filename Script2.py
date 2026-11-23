@@ -39,22 +39,23 @@ if previous_uids:
 
 
 
-"""
+
 approved_events = []
 rejected_events = []
 
 #Loop which iterates through the loaded events and prompts the user for approval
-for item in loaded_events:
-        print(item["Subject"] , "-" , item["Venue"] , "-" , item["Event_Date"]  )
+for i,j in enumerate(emails):
+        item = json.loads(j)
+        print(item["Subject"] , "\n" , item["Venue"] , "\n" , item["Date"], item["Summary"], "\n" )
         input_approval = input("Do you approve this event? (Y/N): ")
 
         input_approval = input_approval.strip().lower()
         if input_approval == 'y':
             print("Event approved.")
-            approved_events.append(item)
+            approved_events.append(new_uids[i])
         elif input_approval == 'n':
             print("Event not approved.")
-            rejected_events.append(item)
+            rejected_events.append(new_uids[i])
 
             #loop for invalid input
         else:
@@ -70,7 +71,7 @@ for item in loaded_events:
                             print("Event not approved.")
                             rejected_events.append(item)
 
-with open('Approved_Events.json', 'w', encoding = "utf-8") as approved_file:
+"""with open('Approved_Events.json', 'w', encoding = "utf-8") as approved_file:
     json.dump(approved_events, approved_file, indent=4, ensure_ascii=False)
 
 with open('Rejected_Events.json', 'w', encoding = "utf-8") as rejected_file:
