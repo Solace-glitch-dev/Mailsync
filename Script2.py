@@ -11,20 +11,27 @@ load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 DATABASE_TOKEN = os.getenv("DATABASE_TOKEN")
 
-
+isempty = 0
 new_uids = []
 emails = []
 previous_uids = []
 
 if(os.path.exists("previous_uids.txt")):
-   with open("previous_uids.txt","r") as f:
-       a = f.readlines()
-       for i in a:
-        i = int(i) #Python automatically removes leading and trailing spaces alongside with \n \r typa stuff
-        previous_uids.append(i)
+    with open("previous_uids.txt","r") as f:
+        isempty = not bool(f.read(1))
+        if isempty:
+            with open("previous_uids.txt","a") as f:
+                f.write("-1\n")
+    
+    with open("previous_uids.txt","r") as f:
+        a = f.readlines()
+        for i in a:
+            i = int(i) #Python automatically removes leading and trailing spaces alongside with \n \r typa stuff
+            previous_uids.append(i)
+         
 else:
-    with open("previous_uids.txt","w"):
-        pass
+    with open("previous_uids.txt","w") as f:
+        f.write("-1\n")
 
 #Loading data from the database
 conn = turso_serverless.connect(DATABASE_URL,auth_token=DATABASE_TOKEN)
@@ -35,13 +42,8 @@ if previous_uids:
     new_uids = [row[0] for row in rows]
     emails = [row[1] for row in rows]
 
-
-
-
-
-
 approved_events = []
-rejected_events = []
+rejected_uids = []
 
 #Loop which iterates through the loaded events and prompts the user for approval
 for i,j in enumerate(emails):
@@ -55,7 +57,7 @@ for i,j in enumerate(emails):
             approved_events.append(new_uids[i])
         elif input_approval == 'n':
             print("Event not approved.")
-            rejected_events.append(new_uids[i])
+            rejected_uids.append(new_uids[i])
 
             #loop for invalid input
         else:
@@ -66,32 +68,61 @@ for i,j in enumerate(emails):
                 input_approval = input_approval.strip().lower()
                 if input_approval == 'y':
                             print("Event approved.")
-                            approved_events.append(item)
+                            approved_events.append(new_uids[i])
                 elif input_approval == 'n':
                             print("Event not approved.")
-                            rejected_events.append(item)
-
-"""with open('Approved_Events.json', 'w', encoding = "utf-8") as approved_file:
-    json.dump(approved_events, approved_file, indent=4, ensure_ascii=False)
-
-with open('Rejected_Events.json', 'w', encoding = "utf-8") as rejected_file:
-    json.dump(rejected_events, rejected_file, indent=4, ensure_ascii=False)
-
-    try:
-        conn = _mysql_connector.connect(
-                host="127.0.0.1",
-                port=3306,
-                user="Hassaan",
-                password="MuslimLegion210"
-                database="campus_events"
+                            rejected_uids.append(new_uids[i])
 
 
+update_uids = input("Is it alright to update stored uids?(y/n): ").strip().lower()
 
-          )
+if not(os.path.exists("rejected_uids.txt")):
+     with open("rejected_uids.txt", "w"):
+          pass
 
-    except _mysql_connector.Error as e:
-            print(f"Error connecting to MySQL: {e}")
-            exit(1)"""
+if update_uids == 'y':
+    with open("previous_uids.txt", "a") as f:
+        for i in approved_events:
+            f.write(f"{i}\n")
+    with open("rejected_uids.txt", "a") as f:
+        for i in rejected_uids:
+            f.write(f"{i}\n")
+elif update_uids == "n":
+    with open("intermediate_approved_uids.txt", "w") as f:
+        for i in approved_events:
+            f.write(f"{i}\n")
+    with open("intermediate_rejected_uids.txt", "w") as f:
+        for i in rejected_uids:
+            f.write(f"{i}\n")
+else:
+    while update_uids not in ["y","n"]:
+        update_uids = input("Is it alright to update stored uids?(y/n): ").strip().lower()
+        if update_uids == 'y':
+            with open("previous_uids.txt", "a") as f:
+                for i in approved_events:
+                    f.write(f"{i}\n")
+            with open("rejected_uids.txt", "a") as f:
+                for i in rejected_uids:
+                    f.write(f"{i}\n")
+        elif update_uids == "n":
+            with open("intermediate_approved_uids.txt", "a") as f:
+                for i in approved_events:
+                    f.write(f"{i}\n")
+            with open("intermediate_rejected_uids.txt", "w") as f:
+                for i in rejected_uids:
+                    f.write(f"{i}\n")
+
+if update_uids == "y":
+    pass
+     
+
+          
+             
+to_delete = input("Are you sure you want to delete the data above 100 rows from the DataBase? (y/n) ").strip().lower()
+if to_delete == "y":
+    pass
+
+
 
             
 
