@@ -9,7 +9,7 @@ from firebase_admin import credentials, db
 USERNAME = os.getenv("USERNAME")
 PASSWORD = os.getenv("PASSWORD")
 GEMINI_API = os.getenv("GEMINI_API_KEY")
-FOLDER = "processed"
+FOLDER = "Processed"
 FIREBASE_DB_URL = os.getenv("FIREBASE_DB_URL")
 FIREBASE_CREDENTIALS_JSON = os.getenv("FIREBASE_CREDENTIALS_JSON")
 
