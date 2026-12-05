@@ -1,5 +1,5 @@
 import os
-import datetime
+from datetime import datetime
 import json
 from dotenv import load_dotenv
 import firebase_admin

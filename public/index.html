@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniEvents — Department Event Board</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Dark Teal Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">UniEvents</div>
+
+      <nav class="nav-group">
+        <button class="nav-item active" data-tab="home">
+          <span class="nav-icon">⌂</span>
+          <span>Home</span>
+          <span class="badge" id="count-home">0</span>
+        </button>
+        <button class="nav-item" data-tab="recent">
+          <span class="nav-icon">⚡</span>
+          <span>Recent</span>
+          <span class="badge" id="count-recent">0</span>
+        </button>
+        <button class="nav-item" data-tab="old">
+          <span class="nav-icon">◷</span>
+          <span>Old Events</span>
+          <span class="badge" id="count-old">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sync-status" id="sync-status">Connecting to Firebase...</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="current-date" id="current-date"></div>
+
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search events, venues, or keywords..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="topbar-right">
+          <span class="tab-pill-indicator" id="active-tab-label">Latest Week Uploads</span>
+        </div>
+      </header>
+
+      <!-- Filter Bar -->
+      <section class="filter-bar">
+        <select id="filter-tag" class="filter-pill">
+          <option value="all">Event type: All</option>
+          <option value="event">Event</option>
+          <option value="competition">Competition</option>
+          <option value="scholarship">Scholarship</option>
+          <option value="other">Other</option>
+        </select>
+
+        <select id="filter-venue" class="filter-pill">
+          <option value="all">Location: All</option>
+        </select>
+
+        <select id="sort-order" class="filter-pill">
+          <option value="newest">Sort: Newest Verified</option>
+          <option value="oldest">Sort: Oldest Verified</option>
+          <option value="event-date">Sort: Event Date</option>
+        </select>
+      </section>
+
+      <!-- Event Cards Grid -->
+      <section class="events-grid" id="events-grid">
+        <!-- Cards injected dynamically by app.js -->
+      </section>
+    </main>
+  </div>
+
+  <!-- Details Modal -->
+  <div class="modal-backdrop hidden" id="detail-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="tag-chip" id="modal-tag">event</span>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <h2 id="modal-subject"></h2>
+      <div class="modal-meta">
+        <span>📍 <strong id="modal-venue"></strong></span>
+        <span>📅 Event Date: <strong id="modal-date"></strong></span>
+        <span>✓ Verified: <strong id="modal-verified"></strong></span>
+      </div>
+      <p class="modal-summary" id="modal-summary"></p>
+    </div>
+  </div>
+
+  <!-- Firebase Modular SDK v11 -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
