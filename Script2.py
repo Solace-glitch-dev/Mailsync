@@ -42,8 +42,9 @@ if previous_uids:
     new_uids = [row[0] for row in rows]
     emails = [row[1] for row in rows]
 
-approved_events = []
+approved_uids = []
 rejected_uids = []
+approved_events = []
 
 #Loop which iterates through the loaded events and prompts the user for approval
 for i,j in enumerate(emails):
@@ -54,7 +55,8 @@ for i,j in enumerate(emails):
         input_approval = input_approval.strip().lower()
         if input_approval == 'y':
             print("Event approved.")
-            approved_events.append(new_uids[i])
+            approved_uids.append(new_uids[i])
+            approved_events.append(item)
         elif input_approval == 'n':
             print("Event not approved.")
             rejected_uids.append(new_uids[i])
@@ -68,7 +70,8 @@ for i,j in enumerate(emails):
                 input_approval = input_approval.strip().lower()
                 if input_approval == 'y':
                             print("Event approved.")
-                            approved_events.append(new_uids[i])
+                            approved_uids.append(new_uids[i])
+                            approved_events.append(item)
                 elif input_approval == 'n':
                             print("Event not approved.")
                             rejected_uids.append(new_uids[i])
@@ -82,14 +85,14 @@ if not(os.path.exists("rejected_uids.txt")):
 
 if update_uids == 'y':
     with open("previous_uids.txt", "a") as f:
-        for i in approved_events:
+        for i in approved_uids:
             f.write(f"{i}\n")
     with open("rejected_uids.txt", "a") as f:
         for i in rejected_uids:
             f.write(f"{i}\n")
 elif update_uids == "n":
     with open("intermediate_approved_uids.txt", "w") as f:
-        for i in approved_events:
+        for i in approved_uids:
             f.write(f"{i}\n")
     with open("intermediate_rejected_uids.txt", "w") as f:
         for i in rejected_uids:
@@ -99,21 +102,31 @@ else:
         update_uids = input("Is it alright to update stored uids?(y/n): ").strip().lower()
         if update_uids == 'y':
             with open("previous_uids.txt", "a") as f:
-                for i in approved_events:
+                for i in approved_uids:
                     f.write(f"{i}\n")
             with open("rejected_uids.txt", "a") as f:
                 for i in rejected_uids:
                     f.write(f"{i}\n")
         elif update_uids == "n":
             with open("intermediate_approved_uids.txt", "a") as f:
-                for i in approved_events:
+                for i in approved_uids:
                     f.write(f"{i}\n")
             with open("intermediate_rejected_uids.txt", "w") as f:
                 for i in rejected_uids:
                     f.write(f"{i}\n")
 
 if update_uids == "y":
-    pass
+    for j, i in enumerate(approved_events):
+        uid = int(approved_uids[j])
+        Subject = i["Subject"]
+        Date = i["Date"]
+        Venue = i["Venue"]
+        Summary = i["Summary"]
+        Tag = i["Tag"]
+        anything_else = " "
+        print(uid , "-", Subject, "-", Date, "-", Venue, "-", Summary, "-", Tag, "-", anything_else)
+        #conn.execute(f"INSERT INTO ApprovedData VALUES(?,?,?,?)")
+    
      
 
           
@@ -121,16 +134,3 @@ if update_uids == "y":
 to_delete = input("Are you sure you want to delete the data above 100 rows from the DataBase? (y/n) ").strip().lower()
 if to_delete == "y":
     pass
-
-
-
-            
-
-
-
-
-
-
-
-
-
