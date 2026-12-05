@@ -1,0 +1,30 @@
+name: Check firebase Workflow
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: 0 */4 * * *
+
+jobs:
+  run_script:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout non-main branch
+        uses: actions/checkout@v4
+        with:
+          ref: Naqash_script1
+
+      - name: Installing Dependencies
+        run: |
+          pip install google-genai
+          pip install imap-tools
+          pip install firebase-admin
+
+      - name: Execute Script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          USERNAME: ${{ secrets.USERNAME }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
+          FIREBASE_CREDENTIALS_JSON: ${{ secrets.FIREBASE_CREDENTIALS_JSON }}
+        run: python Script1.py
