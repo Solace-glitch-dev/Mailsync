@@ -38,6 +38,8 @@ body {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .brand {
@@ -104,23 +106,23 @@ body {
 }
 
 .topbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 480px) 1fr;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   margin-bottom: 22px;
-  flex-wrap: wrap;
 }
 
 .current-date {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-primary);
-  min-width: 140px;
+  justify-self: start;
 }
 
 .search-wrapper {
-  flex: 1;
-  max-width: 480px;
+  width: 100%;
+  justify-self: center;
   position: relative;
 }
 
@@ -149,7 +151,7 @@ body {
 }
 
 .topbar-right {
-  margin-left: auto;
+  justify-self: end;
 }
 
 .tab-pill-indicator {
@@ -379,4 +381,59 @@ body {
   .main-area {
     padding: 18px;
   }
+  .topbar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .topbar-right {
+    justify-self: start;
+  }
+}
+
+/* Skeleton Loading Cards */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton-card {
+  pointer-events: none;
+  cursor: default;
+}
+
+.skeleton-shimmer {
+  background: #e6ecee;
+  background-image: linear-gradient(
+    90deg,
+    #e6ecee 0px,
+    #f3f6f7 40px,
+    #e6ecee 80px
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+.skeleton-media {
+  width: 100%;
+  height: 65%;
+}
+
+.skeleton-body {
+  height: 35%;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.skeleton-title {
+  height: 18px;
+  width: 82%;
+  border-radius: 6px;
+}
+
+.skeleton-tag {
+  height: 22px;
+  width: 76px;
+  border-radius: 999px;
 }

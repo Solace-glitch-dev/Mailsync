@@ -213,6 +213,25 @@ navButtons.forEach((btn) => {
   el.addEventListener("change", renderEvents);
 });
 
+// Render placeholder skeleton cards immediately while Firebase fetches data
+function showSkeletons(count = 6) {
+  eventsGrid.innerHTML = Array.from({ length: count })
+    .map(
+      () => `
+        <div class="event-card skeleton-card" aria-hidden="true">
+          <div class="skeleton-media skeleton-shimmer"></div>
+          <div class="skeleton-body">
+            <div class="skeleton-title skeleton-shimmer"></div>
+            <div class="skeleton-tag skeleton-shimmer"></div>
+          </div>
+        </div>
+      `
+    )
+    .join("");
+}
+
+showSkeletons(6);
+
 const verifiedRef = ref(db, "VerifiedData");
 onValue(
   verifiedRef,
