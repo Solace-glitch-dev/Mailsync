@@ -9,10 +9,8 @@ jobs:
   run_script:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout non-main branch
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          ref: Naqash_script1
 
       - name: Installing Dependencies
         run: |
