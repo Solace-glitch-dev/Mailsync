@@ -1,4 +1,5 @@
 import os
+import datetime
 import json
 from dotenv import load_dotenv
 import firebase_admin
@@ -48,6 +49,7 @@ for uid_key, mail_data in raw_snapshot.items():
 
     if input_approval == "y":
         print("Event approved.\n")
+        structured_payload["VerifiedAt"] = datetime.now().strftime("%Y-%m-%d")
         approved_items[uid_str] = structured_payload
     else:
         print("Event rejected.\n")
