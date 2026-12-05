@@ -1,136 +1,82 @@
-import pathlib
 import os
-from dotenv import load_dotenv
-import shutil 
-import hashlib
 import json
-import turso_serverless
+from dotenv import load_dotenv
+import firebase_admin
+from firebase_admin import credentials, db
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
-DATABASE_TOKEN = os.getenv("DATABASE_TOKEN")
-
-isempty = 0
-new_uids = []
-emails = []
-previous_uids = []
-
-if(os.path.exists("previous_uids.txt")):
-    with open("previous_uids.txt","r") as f:
-        isempty = not bool(f.read(1))
-        if isempty:
-            with open("previous_uids.txt","a") as f:
-                f.write("-1\n")
+FIREBASE_DB_URL = os.getenv("FIREBASE_DB_URL")
+FIREBASE_CRED_PATH = "DB_KEY.json"
     
-    with open("previous_uids.txt","r") as f:
-        a = f.readlines()
-        for i in a:
-            i = int(i) #Python automatically removes leading and trailing spaces alongside with \n \r typa stuff
-            previous_uids.append(i)
-         
+cred = credentials.Certificate(FIREBASE_CRED_PATH)
+firebase_admin.initialize_app(cred, {"databaseURL": FIREBASE_DB_URL})
+
+root_ref = db.reference("/")
+raw_ref = db.reference("Rawdata")
+
+# 1. Fetch all pending entries from /Rawdata
+raw_snapshot = raw_ref.get() or {}
+
+if not raw_snapshot:
+    print("No pending entries in /Rawdata.")
+    exit(0)
+
+approved_items = {}
+rejected_items = {}
+
+# 2. Authenticate/review each item in memory (nothing is modified in Firebase yet)
+for uid_key, mail_data in raw_snapshot.items():
+    uid_str = str(uid_key)
+    item = json.loads(mail_data) if isinstance(mail_data, str) else mail_data
+
+    print(f"[{uid_str}] {item.get('Subject')}\nVenue: {item.get('Venue')}\nDate: {item.get('Date')}\nSummary: {item.get('Summary')}\n")
+    input_approval = input("Do you approve this event? (Y/N): ").strip().lower()
+
+    while input_approval not in ["y", "n"]:
+        print("Invalid input. Please enter 'Y' for yes or 'N' for no.")
+        input_approval = input("Do you approve this event? (Y/N): ").strip().lower()
+
+    structured_payload = {
+        "Subject": item.get("Subject", "-1"),
+        "Date": item.get("Date", "-1"),
+        "Venue": item.get("Venue", "-1"),
+        "Summary": item.get("Summary", ""),
+        "Tag": item.get("Tag", "other"),
+        "anything_else": " "
+    }
+
+    if input_approval == "y":
+        print("Event approved.\n")
+        approved_items[uid_str] = structured_payload
+    else:
+        print("Event rejected.\n")
+        rejected_items[uid_str] = structured_payload
+
+# 3. Final confirmation before executing the atomic commit
+confirm = input(f"Commit {len(approved_items)} to VerifiedData, {len(rejected_items)} to RejectedData, and clear Rawdata? (y/n): ").strip().lower()
+while confirm not in ["y", "n"]:
+    confirm = input("Invalid input. Commit changes to Firebase? (y/n): ").strip().lower()
+
+if confirm == "y":
+    multi_path_updates = {}
+
+    # Stage approved entries into /VerifiedData/<uid>
+    for uid_str, payload in approved_items.items():
+        multi_path_updates[f"VerifiedData/{uid_str}"] = payload
+        print(f"[VERIFIED] {uid_str} - {payload['Subject']} - {payload['Date']}")
+
+    # Stage rejected entries into /RejectedData/<uid>
+    for uid_str, payload in rejected_items.items():
+        multi_path_updates[f"RejectedData/{uid_str}"] = payload
+        print(f"[REJECTED] {uid_str} - {payload['Subject']}")
+
+    # Delete ONLY the processed UIDs from /Rawdata (safer than wiping the entire /Rawdata root)
+    for uid_str in raw_snapshot.keys():
+        multi_path_updates[f"Rawdata/{uid_str}"] = None
+
+    # Execute all writes and deletions as a single atomic transaction
+    root_ref.update(multi_path_updates)
+    print(f"\nSuccess: {len(approved_items)} moved to /VerifiedData, {len(rejected_items)} moved to /RejectedData, and processed entries cleared from /Rawdata.")
 else:
-    with open("previous_uids.txt","w") as f:
-        f.write("-1\n")
-
-#Loading data from the database
-conn = turso_serverless.connect(DATABASE_URL,auth_token=DATABASE_TOKEN)
-if previous_uids:
-    placeholders = ",".join("?" for _ in previous_uids)
-    rows = conn.execute(f"SELECT uid,mail FROM Rawdata WHERE uid NOT IN ({placeholders})", previous_uids).fetchall()
-
-    new_uids = [row[0] for row in rows]
-    emails = [row[1] for row in rows]
-
-approved_uids = []
-rejected_uids = []
-approved_events = []
-
-#Loop which iterates through the loaded events and prompts the user for approval
-for i,j in enumerate(emails):
-        item = json.loads(j)
-        print(item["Subject"] , "\n" , item["Venue"] , "\n" , item["Date"], item["Summary"], "\n" )
-        input_approval = input("Do you approve this event? (Y/N): ")
-
-        input_approval = input_approval.strip().lower()
-        if input_approval == 'y':
-            print("Event approved.")
-            approved_uids.append(new_uids[i])
-            approved_events.append(item)
-        elif input_approval == 'n':
-            print("Event not approved.")
-            rejected_uids.append(new_uids[i])
-
-            #loop for invalid input
-        else:
-            while input_approval not in ['y', 'n']:
-                print("Invalid input. Please enter 'Y' for yes or 'N' for no.")
-                input_approval = input("Do you approve this event? (Y/N): ")
-
-                input_approval = input_approval.strip().lower()
-                if input_approval == 'y':
-                            print("Event approved.")
-                            approved_uids.append(new_uids[i])
-                            approved_events.append(item)
-                elif input_approval == 'n':
-                            print("Event not approved.")
-                            rejected_uids.append(new_uids[i])
-
-
-update_uids = input("Is it alright to update stored uids?(y/n): ").strip().lower()
-
-if not(os.path.exists("rejected_uids.txt")):
-     with open("rejected_uids.txt", "w"):
-          pass
-
-if update_uids == 'y':
-    with open("previous_uids.txt", "a") as f:
-        for i in approved_uids:
-            f.write(f"{i}\n")
-    with open("rejected_uids.txt", "a") as f:
-        for i in rejected_uids:
-            f.write(f"{i}\n")
-elif update_uids == "n":
-    with open("intermediate_approved_uids.txt", "w") as f:
-        for i in approved_uids:
-            f.write(f"{i}\n")
-    with open("intermediate_rejected_uids.txt", "w") as f:
-        for i in rejected_uids:
-            f.write(f"{i}\n")
-else:
-    while update_uids not in ["y","n"]:
-        update_uids = input("Is it alright to update stored uids?(y/n): ").strip().lower()
-        if update_uids == 'y':
-            with open("previous_uids.txt", "a") as f:
-                for i in approved_uids:
-                    f.write(f"{i}\n")
-            with open("rejected_uids.txt", "a") as f:
-                for i in rejected_uids:
-                    f.write(f"{i}\n")
-        elif update_uids == "n":
-            with open("intermediate_approved_uids.txt", "a") as f:
-                for i in approved_uids:
-                    f.write(f"{i}\n")
-            with open("intermediate_rejected_uids.txt", "w") as f:
-                for i in rejected_uids:
-                    f.write(f"{i}\n")
-
-if update_uids == "y":
-    for j, i in enumerate(approved_events):
-        uid = int(approved_uids[j])
-        Subject = i["Subject"]
-        Date = i["Date"]
-        Venue = i["Venue"]
-        Summary = i["Summary"]
-        Tag = i["Tag"]
-        anything_else = " "
-        print(uid , "-", Subject, "-", Date, "-", Venue, "-", Summary, "-", Tag, "-", anything_else)
-        #conn.execute(f"INSERT INTO ApprovedData VALUES(?,?,?,?)")
-    
-     
-
-          
-             
-to_delete = input("Are you sure you want to delete the data above 100 rows from the DataBase? (y/n) ").strip().lower()
-if to_delete == "y":
-    pass
+    print("Aborted. No changes were made to Firebase; /Rawdata remains intact.")
