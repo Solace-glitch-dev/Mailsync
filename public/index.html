@@ -10,7 +10,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Left Dark Teal Sidebar -->
+    <!-- Left Dark Teal Sidebar / Sticky Mobile Header -->
     <aside class="sidebar">
       <div class="brand">Events</div>
 
@@ -54,7 +54,7 @@
         </div>
 
         <div class="topbar-right">
-          <span class="tab-pill-indicator" id="active-tab-label">Latest Week Uploads</span>
+          <span class="tab-pill-indicator" id="active-tab-label">Latest Week Uploads (≤ 7 Days)</span>
         </div>
       </header>
 
@@ -81,7 +81,7 @@
 
       <!-- Event Cards Grid -->
       <section class="events-grid" id="events-grid">
-        <!-- Cards injected dynamically by app.js -->
+        <!-- Skeleton & event cards injected dynamically by app.js -->
       </section>
     </main>
   </div>
@@ -91,7 +91,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <span class="tag-chip" id="modal-tag">event</span>
-        <button class="modal-close" id="modal-close">&times;</button>
+        <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
       </div>
       <h2 id="modal-subject"></h2>
       <div class="modal-meta">

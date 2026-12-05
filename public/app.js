@@ -1,7 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
-// Replace with your Web App config from Firebase Console -> Project Settings -> Your Apps
 const firebaseConfig = {
   apiKey: "AIzaSyDd8fkwQeOOC1Gd0kopwPX23luL4mhGg",
   authDomain: "mailsync-bd07e.firebaseapp.com",
@@ -14,6 +13,14 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+
+// Two rotating images per tag stored in public/images/
+const TAG_IMAGES = {
+  event: ["images/event-1.png", "images/event-2.png"],
+  competition: ["images/competition-1.png", "images/competition-2.png","images/competition-3.png"],
+  scholarship: ["images/scholarship-1.png"],
+  other: ["images/other-1.png"]
+};
 
 // DOM Elements
 const eventsGrid = document.getElementById("events-grid");
@@ -54,8 +61,8 @@ function getDaysSinceVerified(verifiedAtStr) {
 
 function matchesTab(event, tab) {
   const days = getDaysSinceVerified(event.VerifiedAt);
-  if (tab === "recent") return days >= 0 && days <= 2;
-  if (tab === "home") return days >= 0 && days <= 7;
+  if (tab === "recent") return days <= 2;
+  if (tab === "home") return days <= 7;
   if (tab === "old") return days > 7;
   return true;
 }
@@ -137,17 +144,32 @@ function renderEvents() {
     return;
   }
 
+  const tagCounters = {};
+
   eventsGrid.innerHTML = filtered
     .map((ev) => {
       const rawTag = (ev.Tag || "other").toLowerCase();
       const validTags = ["event", "competition", "scholarship", "other"];
       const tagClass = validTags.includes(rawTag) ? rawTag : "other";
 
-      // Supports custom Image URLs when added later; renders gradient banner fallback otherwise
-      const mediaHtml =
-        ev.Image && ev.Image !== "-1"
-          ? `<img src="${escapeHtml(ev.Image)}" alt="${escapeHtml(ev.Subject || "Event image")}" loading="lazy" />`
-          : `<span class="card-media-placeholder">${escapeHtml(rawTag)}</span>`;
+      // Alternate between image [0] and [1] per tag; allow explicit ev.Image URL in DB to override
+      const count = tagCounters[tagClass] || 0;
+      tagCounters[tagClass] = count + 1;
+
+      const pool = TAG_IMAGES[tagClass];
+      const autoImage = pool[count % pool.length];
+      const imageSrc = ev.Image && ev.Image !== "-1" ? ev.Image : autoImage;
+
+      // Falls back cleanly to gradient banner + uppercase tag label if local image file isn't added yet
+      const mediaHtml = `
+        <img
+          src="${escapeHtml(imageSrc)}"
+          alt="${escapeHtml(ev.Subject || "Event image")}"
+          loading="lazy"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
+        />
+        <span class="card-media-placeholder" style="display:none;">${escapeHtml(rawTag)}</span>
+      `;
 
       return `
         <article class="event-card" data-uid="${escapeHtml(ev.uid)}">
@@ -250,5 +272,10 @@ onValue(
   (error) => {
     console.error("Firebase read failed:", error);
     syncStatus.textContent = "● Connection Error (Check DB Rules)";
+    eventsGrid.innerHTML = `
+      <div class="empty-state">
+        <h3>Unable to load events</h3>
+        <p>Please check your internet connection or Firebase Database rules and refresh.</p>
+      </div>`;
   }
 );
