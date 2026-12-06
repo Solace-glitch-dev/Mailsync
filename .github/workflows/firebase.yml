@@ -25,4 +25,4 @@ jobs:
           PASSWORD: ${{ secrets.PASSWORD }}
           FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
           FIREBASE_CREDENTIALS_JSON: ${{ secrets.FIREBASE_CREDENTIALS_JSON }}
-        run: python Script1.py
+        run: python event_fetch.py
