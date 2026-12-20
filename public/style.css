@@ -389,6 +389,47 @@ body {
   white-space: pre-line;
 }
 
+.calendar-button {
+  margin-top: 18px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent-teal);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.calendar-button:hover:not(:disabled) {
+  background: #4338ca;
+}
+
+.calendar-button:focus-visible {
+  outline: 3px solid rgba(79, 70, 229, 0.3);
+  outline-offset: 2px;
+}
+
+.calendar-button:disabled {
+  background: #aeb4c2;
+  color: #f8fafc;
+  cursor: not-allowed;
+}
+
+.calendar-status {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.calendar-status:empty {
+  display: none;
+}
+
 /* Skeleton Loading Cards */
 @keyframes shimmer {
   0% { background-position: -400px 0; }
