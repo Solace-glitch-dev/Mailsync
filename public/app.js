@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebas
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDd8fkwQeOOC1Gd0kopwPX23vluL4mhDGg",
+  apiKey: "AIzaSyDd8fkwQeOOC1Gd0kopwPX23luL4mhGg",
   authDomain: "mailsync-bd07e.firebaseapp.com",
   databaseURL: "https://mailsync-bd07e-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "mailsync-bd07e",
@@ -18,11 +18,8 @@ const db = getDatabase(app);
 const TAG_IMAGES = {
   event: ["images/event-1.png", "images/event-2.png"],
   competition: ["images/competition-1.png", "images/competition-2.png","images/competition-3.png"],
-  scholarship: ["images/scholarship-1.jpeg", "images/scholarship-2.jpeg", "images/scholarship-3.jpg" ],
-  tournament : ["images/tournament1.png" , "images/tournament.jpeg", "images/e-gaming.jpeg", "images/e-gaming2.jpeg", "images/e-gaming3.jpeg", "images/e-gaming4.jpeg", "images/FirstPlace.jpeg"  ] ,
-  hackathon : ["images/hackathon.jpg" , "images/hackathon2.jpg", "images/abstract_hackathon.jpg" ] ,
+  scholarship: ["images/scholarship-1.png"],
   other: ["images/other-1.png"]
-
 };
 
 // DOM Elements
@@ -39,11 +36,209 @@ const navButtons = document.querySelectorAll(".nav-item");
 // Modal Elements
 const modal = document.getElementById("detail-modal");
 const modalClose = document.getElementById("modal-close");
+const calendarButton = document.getElementById("add-to-calendar");
+const calendarStatus = document.getElementById("calendar-status");
 
 let allEvents = [];
-let mailEvents = null; // from "VerifiedData" (null until first load)
-let societyEvents = []; // from "Society Events"
 let activeTab = "home"; // "home" | "recent" | "old"
+let selectedEvent = null;
+
+function parseCalendarDate(value) {
+  if (typeof value !== "string") return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12) return null;
+
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (day < 1 || day > daysInMonth[month - 1]) return null;
+
+  return { year, month, day, compact: `${match[1]}${match[2]}${match[3]}` };
+}
+
+function parseCalendarTime(value) {
+  if (typeof value !== "string") return null;
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour > 23 || minute > 59) return null;
+  return { hour, minute };
+}
+
+function isIanaTimeZone(value) {
+  if (typeof value !== "string" || !(value === "UTC" || /^[A-Za-z0-9._+-]+\/[A-Za-z0-9._+-]+(?:\/[A-Za-z0-9._+-]+)*$/.test(value))) {
+    return false;
+  }
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getWallClockParts(instant, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date(instant));
+  return Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, Number(part.value)]));
+}
+
+function utcMillisFromParts(year, month, day, hour, minute, second = 0) {
+  const value = new Date(0);
+  value.setUTCFullYear(year, month - 1, day);
+  value.setUTCHours(hour, minute, second, 0);
+  return value.getTime();
+}
+
+function wallTimeToUtc(date, time, timeZone) {
+  const desired = {
+    year: date.year,
+    month: date.month,
+    day: date.day,
+    hour: time.hour,
+    minute: time.minute,
+    second: 0
+  };
+  const wallAsUtc = utcMillisFromParts(date.year, date.month, date.day, time.hour, time.minute);
+  const offsets = new Set();
+
+  // Collect offsets on both sides of any nearby DST transition.
+  for (let hours = -48; hours <= 48; hours += 3) {
+    const sample = wallAsUtc + hours * 60 * 60 * 1000;
+    const local = getWallClockParts(sample, timeZone);
+    const localAsUtc = utcMillisFromParts(local.year, local.month, local.day, local.hour, local.minute, local.second);
+    offsets.add(localAsUtc - Math.floor(sample / 1000) * 1000);
+  }
+
+  const matches = [];
+  for (const offset of offsets) {
+    const candidate = wallAsUtc - offset;
+    const actual = getWallClockParts(candidate, timeZone);
+    if (Object.keys(desired).every((key) => actual[key] === desired[key])) matches.push(candidate);
+  }
+
+  if (matches.length === 0) return { error: "This local time does not exist in the selected timezone because of a daylight-saving transition." };
+  if (matches.length > 1) return { error: "This local time occurs twice in the selected timezone because of a daylight-saving transition." };
+  return { instant: matches[0] };
+}
+
+function getCalendarEligibility(eventObj) {
+  const date = parseCalendarDate(eventObj?.EventDate);
+  if (!date) return { error: "Calendar export is unavailable because this event has no valid actual event date." };
+
+  const startTime = eventObj?.StartTime;
+  if (startTime === "-1") return { date, mode: "all-day" };
+  const time = parseCalendarTime(startTime);
+  if (!time) return { error: "Calendar export is unavailable because the event start time is invalid." };
+
+  const rawTimeZone = eventObj?.TimeZone;
+  if (rawTimeZone == null) return { date, time, mode: "floating" };
+  if (typeof rawTimeZone !== "string") {
+    return { error: "Calendar export is unavailable because the timezone value is invalid." };
+  }
+  if (rawTimeZone === "-1" || !rawTimeZone.trim()) return { date, time, mode: "floating" };
+  if (!isIanaTimeZone(rawTimeZone)) {
+    return { error: "Calendar export is unavailable because the stated timezone is not a supported IANA timezone identifier." };
+  }
+
+  try {
+    const converted = wallTimeToUtc(date, time, rawTimeZone);
+    if (converted.error) return { error: converted.error };
+    return { date, time, mode: "utc", instant: converted.instant };
+  } catch {
+    return { error: "Calendar export is unavailable because this timezone cannot be handled by this browser." };
+  }
+}
+
+function escapeIcsText(value) {
+  return String(value ?? "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\r\n|\r|\n/g, "\\n")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,");
+}
+
+function foldIcsLine(line) {
+  const encoder = new TextEncoder();
+  const folded = [];
+  let current = "";
+  let bytes = 0;
+  for (const character of line) {
+    const characterBytes = encoder.encode(character).length;
+    if (bytes + characterBytes > 75) {
+      folded.push(current);
+      current = " ";
+      bytes = 1;
+    }
+    current += character;
+    bytes += characterBytes;
+  }
+  folded.push(current);
+  return folded.join("\r\n");
+}
+
+function formatUtcDateTime(instant) {
+  return new Date(instant).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+function makeCalendarUid() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return `${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}@mailsync.local`;
+}
+
+function makeCalendarFilename(subject) {
+  const safeName = String(subject || "event")
+    .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "")
+    .trim()
+    .replace(/[. ]+$/g, "")
+    .replace(/\s+/g, "-")
+    .slice(0, 80);
+  return `${safeName || "event"}.ics`;
+}
+
+function buildCalendarFile(eventObj, eligibility) {
+  const date = eligibility.date;
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Mailsync//Calendar Export//EN",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:${makeCalendarUid()}`,
+    `DTSTAMP:${formatUtcDateTime(Date.now())}`,
+    `SUMMARY:${escapeIcsText(eventObj.Subject || "Untitled Event")}`,
+    `LOCATION:${escapeIcsText(eventObj.Venue && eventObj.Venue !== "-1" ? eventObj.Venue : "")}`,
+    `DESCRIPTION:${escapeIcsText(eventObj.Summary || "")}`
+  ];
+
+  if (eligibility.mode === "all-day") {
+    lines.push(`DTSTART;VALUE=DATE:${date.compact}`);
+  } else if (eligibility.mode === "floating") {
+    const hour = String(eligibility.time.hour).padStart(2, "0");
+    const minute = String(eligibility.time.minute).padStart(2, "0");
+    lines.push(`DTSTART:${date.compact}T${hour}${minute}00`);
+  } else {
+    lines.push(`DTSTART:${formatUtcDateTime(eligibility.instant)}`);
+  }
+
+  lines.push("END:VEVENT", "END:VCALENDAR");
+  return `${lines.map(foldIcsLine).join("\r\n")}\r\n`;
+}
 
 currentDateEl.textContent = new Date().toLocaleDateString("en-US", {
   month: "short",
@@ -211,12 +406,40 @@ eventsGrid.addEventListener("click", (e) => {
   document.getElementById("modal-verified").textContent = eventObj.VerifiedAt || "N/A";
   document.getElementById("modal-summary").textContent = eventObj.Summary || "No details available.";
 
-  // Society events show their host instead of the "Verified" line
-  document.getElementById("modal-verified-row").hidden = Boolean(eventObj.Host);
-  document.getElementById("modal-host-row").hidden = !eventObj.Host;
-  document.getElementById("modal-host").textContent = eventObj.Host || "";
+  selectedEvent = eventObj;
+  const calendarEligibility = getCalendarEligibility(selectedEvent);
+  calendarButton.disabled = Boolean(calendarEligibility.error);
+  calendarStatus.textContent = calendarEligibility.error || "";
 
   modal.classList.remove("hidden");
+});
+
+calendarButton.addEventListener("click", () => {
+  if (!selectedEvent) return;
+
+  const eligibility = getCalendarEligibility(selectedEvent);
+  if (eligibility.error) {
+    calendarButton.disabled = true;
+    calendarStatus.textContent = eligibility.error;
+    return;
+  }
+
+  try {
+    const calendarText = buildCalendarFile(selectedEvent, eligibility);
+    const blob = new Blob([calendarText], { type: "text/calendar;charset=utf-8" });
+    const objectUrl = URL.createObjectURL(blob);
+    const downloadLink = document.createElement("a");
+    downloadLink.href = objectUrl;
+    downloadLink.download = makeCalendarFilename(selectedEvent.Subject);
+    downloadLink.hidden = true;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    calendarStatus.textContent = "Calendar file downloaded.";
+  } catch {
+    calendarStatus.textContent = "Calendar export failed in this browser. Please try another browser.";
+  }
 });
 
 modalClose.addEventListener("click", () => modal.classList.add("hidden"));
@@ -264,47 +487,20 @@ function showSkeletons(count = 6) {
 
 showSkeletons(6);
 
-function showAllEvents() {
-  if (mailEvents === null) return; // keep skeleton / error state until the main data arrives
-
-  allEvents = [...mailEvents, ...societyEvents];
-  syncStatus.textContent = `● Live (${allEvents.length} total events)`;
-  populateVenueDropdown(allEvents);
-  updateTabCounts(allEvents);
-  renderEvents();
-}
-
-// Convert a "Society Events" record into the shape the cards, filters and modal already use
-function toSocietyEvent(key, val) {
-  // Local "YYYY-MM-DDTHH:MM:SS", used by the tabs and the newest/oldest sort
-  const created = new Date(Number(val.CreatedAt) || 0);
-  const addedAt = new Date(created.getTime() - created.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 19);
-
-  return {
-    uid: `society-${key}`,
-    Subject: String(val.Name ?? ""),
-    Date: String(val.Time ?? ""),
-    Venue: String(val.Venue ?? ""),
-    Summary: String(val.Description ?? ""),
-    Host: String(val.HostedBy ?? ""),
-    Tag: "event",
-    VerifiedAt: addedAt
-  };
-}
-
 const verifiedRef = ref(db, "VerifiedData");
 onValue(
   verifiedRef,
   (snapshot) => {
     const data = snapshot.val() || {};
-    mailEvents = Object.entries(data).map(([uid, val]) => ({
+    allEvents = Object.entries(data).map(([uid, val]) => ({
       uid,
       ...val
     }));
 
-    showAllEvents();
+    syncStatus.textContent = `● Live (${allEvents.length} total events)`;
+    populateVenueDropdown(allEvents);
+    updateTabCounts(allEvents);
+    renderEvents();
   },
   (error) => {
     console.error("Firebase read failed:", error);
@@ -315,15 +511,4 @@ onValue(
         <p>Please check your internet connection or Firebase Database rules and refresh.</p>
       </div>`;
   }
-);
-
-onValue(
-  ref(db, "Society Events"),
-  (snapshot) => {
-    societyEvents = Object.entries(snapshot.val() || {})
-      .filter(([, val]) => val && typeof val === "object")
-      .map(([key, val]) => toSocietyEvent(key, val));
-    showAllEvents();
-  },
-  (error) => console.error("Society Events read failed:", error)
 );

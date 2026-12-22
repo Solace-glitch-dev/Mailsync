@@ -31,7 +31,16 @@ for uid_key, mail_data in raw_snapshot.items():
     uid_str = str(uid_key)
     item = json.loads(mail_data) if isinstance(mail_data, str) else mail_data
 
-    print(f"[{uid_str}] {item.get('Subject')}\nVenue: {item.get('Venue')}\nDate: {item.get('Date')}\nSummary: {item.get('Summary')}\n")
+    print(
+        f"[{uid_str}] {item.get('Subject')}\n"
+        f"Venue: {item.get('Venue')}\n"
+        f"Legacy Date: {item.get('Date')}\n"
+        f"Actual Event Date: {item.get('EventDate', '-1')}\n"
+        f"Event Start Time: {item.get('StartTime', '-1')}\n"
+        f"Time Zone: {item.get('TimeZone', '-1')}\n"
+        f"Registration Deadline: {item.get('RegistrationDeadline', '-1')}\n"
+        f"Summary: {item.get('Summary')}\n"
+    )
     input_approval = input("Do you approve this event? (Y/N): ").strip().lower()
 
     while input_approval not in ["y", "n"]:
@@ -44,6 +53,10 @@ for uid_key, mail_data in raw_snapshot.items():
         "Venue": item.get("Venue", "-1"),
         "Summary": item.get("Summary", ""),
         "Tag": item.get("Tag", "other"),
+        "EventDate": item.get("EventDate", "-1"),
+        "StartTime": item.get("StartTime", "-1"),
+        "TimeZone": item.get("TimeZone", "-1"),
+        "RegistrationDeadline": item.get("RegistrationDeadline", "-1"),
         "anything_else": " "
     }
 
