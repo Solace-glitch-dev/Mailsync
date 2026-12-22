@@ -78,7 +78,7 @@ update_uids = input("Is it alright to update stored uids?(y/n): ").strip().lower
 
 if not(os.path.exists("rejected_uids.txt")):
      with open("rejected_uids.txt", "w"):
-          pass
+        pass
 
 if update_uids == 'y':
     with open("previous_uids.txt", "a") as f:
