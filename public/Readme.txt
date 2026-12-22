@@ -1,4 +1,5 @@
 Title: MAILSYNC
+Github Repo: https://github.com/Solace-glitch-dev/Mailsync
 
 We have created a centralized platfomr for students to view events in one place
 and for societies to have a platform to publish events as well.
