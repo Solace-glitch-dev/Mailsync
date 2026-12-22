@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site" : "nust-events",
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

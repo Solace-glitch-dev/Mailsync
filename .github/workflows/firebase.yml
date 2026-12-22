@@ -1,4 +1,4 @@
-name: MailSync Workflow
+name: Check firebase Workflow
 
 on:
   workflow_dispatch:
@@ -11,18 +11,18 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Installing Dependencies
         run: |
           pip install google-genai
           pip install imap-tools
-          pip install libsql
+          pip install firebase-admin
+
       - name: Execute Script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           USERNAME: ${{ secrets.USERNAME }}
           PASSWORD: ${{ secrets.PASSWORD }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          DATABASE_TOKEN: ${{ secrets.DATABASE_TOKEN }}
-        run: python Script1.py
-        
-      
+          FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
+          FIREBASE_CREDENTIALS_JSON: ${{ secrets.FIREBASE_CREDENTIALS_JSON }}
+        run: python event_fetch.py
