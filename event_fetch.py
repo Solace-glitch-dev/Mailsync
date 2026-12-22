@@ -29,7 +29,7 @@ def fetch_email():
   "Subject": "string",
   "Date": "string",
   "Venue": "string",
-  "Tag": "event | competition | scholarship | other",
+  "Tag": "event | competition | scholarship | tournament | hackathon | other",
   "Summary": "string"
 }
 
@@ -37,7 +37,7 @@ Field rules:
 1. "Subject": Write a clear, concise, and accurate subject line reflecting the email's core content. Clean up noisy prefixes (such as "Re:", "Fwd:") or vague original subjects if needed.
 2. "Date": Extract the primary event date, deadline, or relevant date mentioned in the email (preferably in ISO format YYYY-MM-DD or clear explicit date/time as written if no exact date is given). If no date or deadline is present, output the exact string "-1".
 3. "Venue": Extract the physical location, room/building, or online platform/link if specified as the venue. If no venue is mentioned or applicable, output the exact string "-1".
-4. "Tag": Choose strictly ONE value from ["event", "competition", "scholarship", "other"] in lowercase:
+4. "Tag": Choose strictly ONE value from ["event", "competition", "scholarship","tournament","hackathon" ,"other"] in lowercase:
 - "event": webinars, workshops, seminars, conferences, meetups, talks, or sessions.
 - "competition": hackathons, contests, challenges, tournaments, or awards with entry/judging.
 - "scholarship": grants, fellowships, financial aid, stipends, or funding opportunities.

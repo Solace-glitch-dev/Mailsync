@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebas
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDd8fkwQeOOC1Gd0kopwPX23luL4mhGg",
+  apiKey: "AIzaSyDd8fkwQeOOC1Gd0kopwPX23vluL4mhDGg",
   authDomain: "mailsync-bd07e.firebaseapp.com",
   databaseURL: "https://mailsync-bd07e-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "mailsync-bd07e",
@@ -18,8 +18,11 @@ const db = getDatabase(app);
 const TAG_IMAGES = {
   event: ["images/event-1.png", "images/event-2.png"],
   competition: ["images/competition-1.png", "images/competition-2.png","images/competition-3.png"],
-  scholarship: ["images/scholarship-1.png"],
+  scholarship: ["images/scholarship-1.jpeg", "images/scholarship-2.jpeg", "images/scholarship-3.jpg" ],
+  tournament : ["images/tournament1.png" , "images/tournament.jpeg", "images/e-gaming.jpeg", "images/e-gaming2.jpeg", "images/e-gaming3.jpeg", "images/e-gaming4.jpeg", "images/FirstPlace.jpeg"  ] ,
+  hackathon : ["images/hackathon.jpg" , "images/hackathon2.jpg", "images/abstract_hackathon.jpg" ] ,
   other: ["images/other-1.png"]
+
 };
 
 // DOM Elements
@@ -38,6 +41,8 @@ const modal = document.getElementById("detail-modal");
 const modalClose = document.getElementById("modal-close");
 
 let allEvents = [];
+let mailEvents = null; // from "VerifiedData" (null until first load)
+let societyEvents = []; // from "Society Events"
 let activeTab = "home"; // "home" | "recent" | "old"
 
 currentDateEl.textContent = new Date().toLocaleDateString("en-US", {
@@ -206,6 +211,11 @@ eventsGrid.addEventListener("click", (e) => {
   document.getElementById("modal-verified").textContent = eventObj.VerifiedAt || "N/A";
   document.getElementById("modal-summary").textContent = eventObj.Summary || "No details available.";
 
+  // Society events show their host instead of the "Verified" line
+  document.getElementById("modal-verified-row").hidden = Boolean(eventObj.Host);
+  document.getElementById("modal-host-row").hidden = !eventObj.Host;
+  document.getElementById("modal-host").textContent = eventObj.Host || "";
+
   modal.classList.remove("hidden");
 });
 
@@ -254,20 +264,47 @@ function showSkeletons(count = 6) {
 
 showSkeletons(6);
 
+function showAllEvents() {
+  if (mailEvents === null) return; // keep skeleton / error state until the main data arrives
+
+  allEvents = [...mailEvents, ...societyEvents];
+  syncStatus.textContent = `● Live (${allEvents.length} total events)`;
+  populateVenueDropdown(allEvents);
+  updateTabCounts(allEvents);
+  renderEvents();
+}
+
+// Convert a "Society Events" record into the shape the cards, filters and modal already use
+function toSocietyEvent(key, val) {
+  // Local "YYYY-MM-DDTHH:MM:SS", used by the tabs and the newest/oldest sort
+  const created = new Date(Number(val.CreatedAt) || 0);
+  const addedAt = new Date(created.getTime() - created.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 19);
+
+  return {
+    uid: `society-${key}`,
+    Subject: String(val.Name ?? ""),
+    Date: String(val.Time ?? ""),
+    Venue: String(val.Venue ?? ""),
+    Summary: String(val.Description ?? ""),
+    Host: String(val.HostedBy ?? ""),
+    Tag: "event",
+    VerifiedAt: addedAt
+  };
+}
+
 const verifiedRef = ref(db, "VerifiedData");
 onValue(
   verifiedRef,
   (snapshot) => {
     const data = snapshot.val() || {};
-    allEvents = Object.entries(data).map(([uid, val]) => ({
+    mailEvents = Object.entries(data).map(([uid, val]) => ({
       uid,
       ...val
     }));
 
-    syncStatus.textContent = `● Live (${allEvents.length} total events)`;
-    populateVenueDropdown(allEvents);
-    updateTabCounts(allEvents);
-    renderEvents();
+    showAllEvents();
   },
   (error) => {
     console.error("Firebase read failed:", error);
@@ -278,4 +315,15 @@ onValue(
         <p>Please check your internet connection or Firebase Database rules and refresh.</p>
       </div>`;
   }
+);
+
+onValue(
+  ref(db, "Society Events"),
+  (snapshot) => {
+    societyEvents = Object.entries(snapshot.val() || {})
+      .filter(([, val]) => val && typeof val === "object")
+      .map(([key, val]) => toSocietyEvent(key, val));
+    showAllEvents();
+  },
+  (error) => console.error("Society Events read failed:", error)
 );

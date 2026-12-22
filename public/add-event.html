@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Event | NUST Events</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <main class="form-page">
+    <a href="index.html" class="form-back">← Back to events</a>
+
+    <form class="event-form" id="login-form" hidden>
+      <h1>Society Login</h1>
+
+      <label>Username
+        <input type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+      </label>
+
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" required />
+      </label>
+
+      <button type="submit" class="add-event-btn" id="login-btn">Log In</button>
+      <p class="form-message" id="login-message" role="status"></p>
+      <p class="form-message">Need login details? <a href="contact.html">Contact us</a>.</p>
+    </form>
+
+    <form class="event-form" id="event-form" hidden>
+      <h1>Add Event</h1>
+      <button type="button" class="logout-btn" id="logout-btn">Log out</button>
+
+      <label>Name
+        <input type="text" name="Name" maxlength="120" required />
+      </label>
+
+      <label>Time
+        <input type="datetime-local" name="Time" min="2000-01-01T00:00" max="2099-12-31T23:59" required />
+      </label>
+
+      <label>Venue
+        <input type="text" name="Venue" maxlength="120" required />
+      </label>
+
+      <label>Description
+        <textarea name="Description" rows="5" maxlength="2000" required></textarea>
+      </label>
+
+      <label>Hosted by
+        <input type="text" name="HostedBy" maxlength="120" required />
+      </label>
+
+      <button type="submit" class="add-event-btn" id="submit-btn">Add Event</button>
+      <p class="form-message" id="form-message" role="status"></p>
+    </form>
+  </main>
+
+  <script type="module" src="add-event.js"></script>
+</body>
+</html>

@@ -544,3 +544,139 @@ body {
     padding: 22px 20px 28px;
   }
 }
+
+/* Add Event button (default page) and Add Event page */
+.topbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .topbar-right {
+    justify-content: flex-start;
+  }
+}
+
+.add-event-btn {
+  display: inline-block;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-teal);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.form-page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 26px 16px;
+}
+
+.form-back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--accent-teal);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  padding: 26px;
+}
+
+.event-form h1 {
+  font-size: 1.3rem;
+}
+
+.event-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* 16px prevents iOS Safari from auto-zooming on input focus */
+.event-form input,
+.event-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.event-form textarea {
+  resize: vertical;
+}
+
+.event-form .add-event-btn {
+  padding: 12px;
+  font-size: 0.95rem;
+}
+
+.event-form .add-event-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.form-message {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+/* Login, logout and Contact Us */
+.event-form[hidden] {
+  display: none;
+}
+
+.contact-link {
+  color: var(--accent-teal);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.logout-btn {
+  align-self: flex-end;
+  background: none;
+  border: none;
+  color: var(--accent-teal);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.contact-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  background: var(--bg-main);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.contact-item a {
+  color: var(--accent-teal);
+}
