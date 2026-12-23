@@ -532,7 +532,7 @@ function toSocietyEvent(key, val) {
     Venue: String(val.Venue ?? ""),
     Summary: String(val.Description ?? ""),
     Host: String(val.HostedBy ?? ""),
-    Tag: "event",
+    Tag: "other",
     VerifiedAt: addedAt
   };
 }
