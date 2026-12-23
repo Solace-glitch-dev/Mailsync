@@ -29,7 +29,7 @@ const TAG_IMAGES = {
     "images/FirstPlace.jpeg"
   ],
   hackathon: ["images/hackathon.jpg", "images/hackathon2.jpg", "images/abstract_hackathon.jpg"],
-  other: ["images/other-1.png"]
+  other: ["images/other-1.png", "images/other-2.png", "images/other-3.png" , "images/other-4.png"]
 };
 
 // DOM Elements
