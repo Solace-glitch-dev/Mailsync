@@ -150,7 +150,7 @@ Output constraints:
     if responses_by_uid:
         ref = db.reference("Rawdata")
         ref.update(responses_by_uid)
-        mb.move(list(responses_by_uid.keys()), FOLDER)
+        #mb.move(list(responses_by_uid.keys()), FOLDER)
         print(f"Upserted {len(responses_by_uid)} entries to Firebase Realtime Database.")
 
 
