@@ -528,7 +528,10 @@ function toSocietyEvent(key, val) {
   return {
     uid: `society-${key}`,
     Subject: String(val.Name ?? ""),
-    Date: String(val.Time ?? ""),
+    Date: String(val.Time ?? "").slice(0, 10),
+    // Used by "Add to Calendar"; "-1" means an all-day event
+    EventDate: String(val.Time ?? "").slice(0, 10),
+    StartTime: "-1",
     Venue: String(val.Venue ?? ""),
     Summary: String(val.Description ?? ""),
     Host: String(val.HostedBy ?? ""),

@@ -51,7 +51,7 @@ form.addEventListener("submit", async (e) => {
   try {
     await push(ref(db, "Society Events"), {
       Name: value("Name"),
-      Time: value("Time").replace("T", " "),
+      Time: value("Time").slice(0, 10),
       Venue: value("Venue"),
       Description: value("Description"),
       HostedBy: value("HostedBy"),
