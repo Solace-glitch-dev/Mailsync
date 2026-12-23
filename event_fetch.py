@@ -109,7 +109,7 @@ Output constraints:
             NOT(text="lost"), NOT(text="Lost"), NOT(text="Found"), NOT(text="found"),
             NOT(text="Security alert"), NOT(text="Khappa"), NOT(text="Assignment"),
             NOT(text="Verification"), NOT(text="Hiring"), NOT(text="Internship"),
-            NOT(text="Intern"), NOT(text="Survey")
+            NOT(text="Intern"), NOT(text="Survey"), NOT(text="Makeup")
         )
         if not mb.folder.exists(FOLDER):
             mb.folder.create(FOLDER)
@@ -150,6 +150,7 @@ Output constraints:
     if responses_by_uid:
         ref = db.reference("Rawdata")
         ref.update(responses_by_uid)
+        mb.move(list(responses_by_uid.keys()), FOLDER)
         print(f"Upserted {len(responses_by_uid)} entries to Firebase Realtime Database.")
 
 
