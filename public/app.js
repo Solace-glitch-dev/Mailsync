@@ -535,7 +535,8 @@ function toSocietyEvent(key, val) {
     Venue: String(val.Venue ?? ""),
     Summary: String(val.Description ?? ""),
     Host: String(val.HostedBy ?? ""),
-    Tag: "other",
+    // Events saved without a tag fall back to "other"
+    Tag: Object.hasOwn(TAG_IMAGES, val.Tag) ? val.Tag : "other",
     VerifiedAt: addedAt
   };
 }

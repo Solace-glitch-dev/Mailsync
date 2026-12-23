@@ -53,6 +53,7 @@ form.addEventListener("submit", async (e) => {
       Name: value("Name"),
       Time: value("Time").slice(0, 10),
       Venue: value("Venue"),
+      Tag: value("Tag"),
       Description: value("Description"),
       HostedBy: value("HostedBy"),
       CreatedAt: serverTimestamp()

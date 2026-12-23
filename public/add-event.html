@@ -40,6 +40,18 @@
         <input type="date" name="Time" min="2000-01-01" max="2099-12-31" required />
       </label>
 
+      <label>Tag
+        <select name="Tag" required>
+          <option value="" selected disabled>Choose a tag</option>
+          <option value="event">Event</option>
+          <option value="competition">Competition</option>
+          <option value="scholarship">Scholarship</option>
+          <option value="tournament">Tournament</option>
+          <option value="hackathon">Hackathon</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+
       <label>Venue
         <input type="text" name="Venue" maxlength="120" required />
       </label>
